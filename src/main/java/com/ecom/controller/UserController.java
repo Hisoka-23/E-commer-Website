@@ -6,6 +6,7 @@ import java.util.List;
 
 import com.ecom.model.*;
 import com.ecom.service.CartService;
+import com.ecom.service.CategoryService;
 import com.ecom.service.OrderService;
 import com.ecom.util.CommonUtil;
 import com.ecom.util.OrderStatus;
@@ -19,7 +20,6 @@ import org.springframework.ui.Model;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.bind.annotation.*;
 
-import com.ecom.service.CategeoryService;
 import com.ecom.service.UserService;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -34,7 +34,7 @@ public class UserController {
 	private UserService userService;
 	
 	@Autowired
-	private CategeoryService categoryService;
+	private CategoryService categoryService;
 
 	@Autowired
 	private CartService cartService;

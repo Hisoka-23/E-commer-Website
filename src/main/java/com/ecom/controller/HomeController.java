@@ -3,9 +3,8 @@ package com.ecom.controller;
 import com.ecom.model.Category;
 import com.ecom.model.Product;
 import com.ecom.model.UserDtls;
-import com.ecom.repository.ProductRepository;
 import com.ecom.service.CartService;
-import com.ecom.service.CategeoryService;
+import com.ecom.service.CategoryService;
 import com.ecom.service.ProductService;
 import com.ecom.service.UserService;
 import com.ecom.util.CommonUtil;
@@ -38,7 +37,7 @@ import java.util.UUID;
 public class HomeController {
 
 	@Autowired
-	private CategeoryService categeoryService;
+	private CategoryService categeoryService;
 
 	@Autowired
 	private ProductService productService;
