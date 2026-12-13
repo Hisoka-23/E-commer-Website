@@ -158,4 +158,18 @@ public class UserServiceImpl  implements UserService {
         return dbUser;
     }
 
+    @Override
+    public UserDtls saveAdmin(UserDtls user) {
+            user.setRole("ROLE_ADMIN");
+            user.setIsEnable(true);
+            user.setAccountNonLocked(true);
+            user.setFailedAttempts(0);
+            //user.getLockTime(null);
+            String encodePassword = passwordEncoder.encode(user.getPassword());
+            user.setPassword(encodePassword);
+            UserDtls saveUser = userRepository.save(user);
+
+            return saveUser;
+    }
+
 }
