@@ -139,4 +139,17 @@ public class ProductServiceImpl implements ProductService {
         return pageProduct;
     }
 
+    @Override
+    public Page<Product> searchActiveProductPagination(Integer pageNo, Integer pageSize, String category, String ch) {
+        Page<Product> pageProduct = null;
+        Pageable pageable = PageRequest.of(pageNo, pageSize);
+        pageProduct =productRepository.findByisActiveTrueAndTitleContainingIgnoreCaseOrCategoryContainingIgnoreCase(ch, ch, pageable);
+//        if(ObjectUtils.isEmpty(category)){
+//            pageProduct = productRepository.findAll(pageable);
+//        } else {
+//            pageProduct = productRepository.findByCategory(category, pageable);
+//        }
+        return pageProduct;
+    }
+
 }

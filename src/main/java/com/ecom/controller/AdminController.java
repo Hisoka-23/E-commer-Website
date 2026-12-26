@@ -84,7 +84,7 @@ public class AdminController {
 	
 	@GetMapping("/category")
 	public String category(Model m, @RequestParam(name = "pageNo", defaultValue = "0") Integer pageNo,
-						   @RequestParam(name = "pageSize", defaultValue = "5") Integer pageSize) {
+						   @RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize) {
 		//+m.addAttribute("categorys", categoryService.getAllCategory());
 		Page<Category> page = categoryService.getAllCategoryPagination(pageNo, pageSize);
 
@@ -208,7 +208,7 @@ public class AdminController {
 	@GetMapping("/products")
 	public String loadViewProduct(Model m, @RequestParam(defaultValue = "") String ch,
 								  @RequestParam(name = "pageNo", defaultValue = "0") Integer pageNo,
-								  @RequestParam(name = "pageSize", defaultValue = "5") Integer pageSize){
+								  @RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize){
 		/*
 		List<Product> product = null;
 		if(ch != null && ch.length() > 0) {
@@ -274,14 +274,21 @@ public class AdminController {
 	}
 
 	@GetMapping("/users")
-	public String getAllUsers(Model m){
-		List<UserDtls> users = userService.getUsers("Role_User");
+	public String getAllUsers(Model m, @RequestParam Integer type){
+		List<UserDtls> users = null;
+		if(type == 1){
+			users = userService.getUsers("Role_User");
+		} else {
+			users = userService.getUsers("Role_ADMIN");
+		}
+		m.addAttribute("userType", type);
 		m.addAttribute("users", users);
 		return "/admin/users";
 	}
 
 	@GetMapping("/updateStatus")
-	public String updateUserAccountStatus(@RequestParam boolean status, @RequestParam Integer id, HttpSession session ){
+	public String updateUserAccountStatus(@RequestParam boolean status, @RequestParam Integer id, HttpSession session,
+										  @RequestParam Integer type){
 		Boolean fale = userService.updateAccountStatus(id,  status);
 
 		if(fale) {
@@ -290,12 +297,12 @@ public class AdminController {
 			session.setAttribute("errorMsg", "Failed to update account");
 		}
 
-		return  "redirect:/admin/users";
+		return  "redirect:/admin/users?type=" + type;
 	}
 
 	@GetMapping("/orders")
 	public String getAllOrders(Model m, @RequestParam(name = "pageNo", defaultValue = "0") Integer pageNo,
-							   @RequestParam(name = "pageSize", defaultValue = "5") Integer pageSize){
+							   @RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize){
 		Page<ProductOrder> page = orderService.getAllOrdersPagination(pageNo, pageSize);
 		m.addAttribute("orders", page.getContent());
 		m.addAttribute("srch", false);
@@ -339,7 +346,7 @@ public class AdminController {
 	@GetMapping("/search-order")
 	public String searchProduct(@RequestParam String orderId, Model m, HttpSession session,
 								@RequestParam(name = "pageNo", defaultValue = "0") Integer pageNo,
-								@RequestParam(name = "pageSize", defaultValue = "5") Integer pageSize) {
+								@RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize) {
 		if(orderId!=null && orderId.length()>0) {
 		ProductOrder order = orderService.getOrderById(orderId.trim());
 		if(ObjectUtils.isEmpty(order)){
