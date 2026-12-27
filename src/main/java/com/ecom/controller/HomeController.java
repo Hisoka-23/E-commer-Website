@@ -73,11 +73,11 @@ public class HomeController {
 	public String index(Model m) {
 		List<Category> allActiveCategory = categeoryService.getAllActiveCategory().stream()
 				.sorted((c1, c2) -> c2.getId().compareTo(c1.getId()))
-				.limit(6)
+				.limit(8)
 				.toList();
 		List<Product> allActiveProducts = productService.getAllActiveProducts("").stream()
 				.sorted((p1, p2) -> p2.getId().compareTo(p1.getId()))
-				.limit(8)
+				.limit(12)
 				.toList();
 		m.addAttribute("category", allActiveCategory);
 		m.addAttribute("products", allActiveProducts);
@@ -139,22 +139,29 @@ public class HomeController {
 
 	@PostMapping("/saveUser")
 	public String saveUser(@ModelAttribute UserDtls user, @RequestParam("img") MultipartFile file, HttpSession session) throws IOException {
-		String imageName = file.isEmpty() ? "default.jpg" : file.getOriginalFilename();
-		user.setProfileImage(imageName);
-		UserDtls saveUser = userService.saveUser(user);
 
-		if(!ObjectUtils.isEmpty(saveUser)) {
-			if(!file.isEmpty()){
-				File saveFile = new ClassPathResource("static/img").getFile();
+		Boolean existsEmail = userService.existsEmail(user.getEmail());
 
-				Path path = Paths.get(saveFile.getAbsolutePath() + File.separator + "profile_img" + File.separator + file.getOriginalFilename());
+		if(existsEmail) {
+			session.setAttribute("errorMsg", "Email Already Exists");
+		} else {
+			String imageName = file.isEmpty() ? "default.jpg" : file.getOriginalFilename();
+			user.setProfileImage(imageName);
+			UserDtls saveUser = userService.saveUser(user);
 
-				System.out.println(path);
-				Files.copy(file.getInputStream(), path, StandardCopyOption.REPLACE_EXISTING);
+			if(!ObjectUtils.isEmpty(saveUser)) {
+				if(!file.isEmpty()){
+					File saveFile = new ClassPathResource("static/img").getFile();
+
+					Path path = Paths.get(saveFile.getAbsolutePath() + File.separator + "profile_img" + File.separator + file.getOriginalFilename());
+
+					System.out.println(path);
+					Files.copy(file.getInputStream(), path, StandardCopyOption.REPLACE_EXISTING);
+				}
+				session.setAttribute("succMsg", "Saved Successfully");
+			}else {
+				session.setAttribute("errorMsg", "Something went wrong");
 			}
-			session.setAttribute("succMsg", "Saved Successfully");
-		}else {
-			session.setAttribute("errorMsg", "Something went wrong");
 		}
 
 		return "redirect:/register";

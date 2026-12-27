@@ -13,4 +13,6 @@ public interface UserRepository extends JpaRepository<UserDtls, Integer> {
 
     public UserDtls findByResetToken(String Token);
 
+    public Boolean existsByEmail(String email);
+
 }
